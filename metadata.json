@@ -1,0 +1,6 @@
+{
+  "name": "Nazəni üçün Ad Günü Sürprizi",
+  "description": "Nazəniyə həsr olunmuş xüsusi, interaktiv və musiqili ad günü sürpriz hədiyyəsi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
