@@ -120,3 +120,18 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(225, 29, 72, 0.7);
 }
+
+/* Slow, gentle camera drift on photos that have a living effect */
+@keyframes photoKenBurns {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.07) translate3d(-1.2%, -1%, 0); }
+}
+
+.photo-kenburns {
+  animation: photoKenBurns 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-kenburns { animation: none; }
+}

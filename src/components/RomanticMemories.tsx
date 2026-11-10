@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Maximize2, Heart, Sparkles, ChevronLeft, ChevronRight, Film, Grid, Volume2, VolumeX, Eye, EyeOff, Lock, Unlock, KeyRound, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { PhotoEffect, hasPhotoEffect } from './PhotoEffect.tsx';
 
 interface MemoryItem {
   id: number;
@@ -516,9 +517,12 @@ export const RomanticMemories: React.FC<RomanticMemoriesProps> = ({ isActiveTab 
               <img
                 src={selectedPhotoIndex === 0 && memories[0].secondarySrc && card1ActivePhoto === 'drawings' ? memories[0].secondarySrc : memories[selectedPhotoIndex].src}
                 alt={memories[selectedPhotoIndex].title}
-                className="w-full h-full object-contain sm:object-cover"
+                className={`w-full h-full object-contain sm:object-cover ${hasPhotoEffect(memories[selectedPhotoIndex].id) ? 'photo-kenburns' : ''}`}
                 referrerPolicy="no-referrer"
               />
+              {hasPhotoEffect(memories[selectedPhotoIndex].id) && (
+                <PhotoEffect key={`lb-${memories[selectedPhotoIndex].id}`} id={memories[selectedPhotoIndex].id} />
+              )}
             </div>
 
             {/* Dual Photo Switch in Lightbox for Card 1 */}
@@ -765,9 +769,12 @@ export const RomanticMemories: React.FC<RomanticMemoriesProps> = ({ isActiveTab 
                         isRevealed || item.interactionType === 'scratch'
                           ? 'opacity-100 scale-100 filter-none'
                           : 'opacity-0 scale-95 pointer-events-none'
-                      }`}
+                      } ${isRevealed && hasPhotoEffect(item.id) ? 'photo-kenburns' : ''}`}
                       referrerPolicy="no-referrer"
                     />
+
+                    {/* Living effect for revealed photos (cards 2, 3, 4, 6, 7) */}
+                    {isRevealed && hasPhotoEffect(item.id) && <PhotoEffect key={`fx-${item.id}`} id={item.id} />}
 
                     {/* Dual photo switch for Card 1 when revealed */}
                     {item.secondarySrc && isRevealed && (
@@ -1164,9 +1171,12 @@ export const RomanticMemories: React.FC<RomanticMemoriesProps> = ({ isActiveTab 
               <img
                 src={memories[slideshowIndex].src}
                 alt={memories[slideshowIndex].title}
-                className="w-full h-full object-cover transition-all duration-1000 ease-in-out transform scale-100 hover:scale-105"
+                className={`w-full h-full object-cover transition-all duration-1000 ease-in-out transform scale-100 hover:scale-105 ${hasPhotoEffect(memories[slideshowIndex].id) ? 'photo-kenburns' : ''}`}
                 referrerPolicy="no-referrer"
               />
+              {hasPhotoEffect(memories[slideshowIndex].id) && (
+                <PhotoEffect key={`ss-${memories[slideshowIndex].id}`} id={memories[slideshowIndex].id} />
+              )}
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
 
