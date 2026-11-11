@@ -105,6 +105,8 @@ export const RoseBouquet: React.FC = () => {
     window.setTimeout(() => burstAt(fx, fy, 12), 650);
 
     if (next === TOTAL) {
+      // On a phone the date can sit under the sticky menu: bring the bouquet to the middle
+      window.setTimeout(() => svgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
       window.setTimeout(() => {
         confetti({ particleCount: 110, spread: 110, startVelocity: 38, origin: { x: 0.5, y: 0.42 }, colors: ROSE_COLORS });
         window.setTimeout(

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Maximize2, Heart } from 'lucide-react';
 
 interface PolaroidCardProps {
@@ -35,7 +36,8 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
     <div className="w-full flex flex-col items-center">
       {/* Lightbox Modal */}
       {isZoomed && (
-        <div
+        createPortal(
+<div
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
           onClick={() => setIsZoomed(false)}
         >
@@ -51,7 +53,9 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
               <span className="text-[11px] text-slate-400">Bağlamaq üçün toxun</span>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
+      )
       )}
 
       {/* Retro Styled Polaroid Photo Frame */}

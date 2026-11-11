@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
 
 /**
@@ -183,9 +184,9 @@ export const PhotoHeart: React.FC = () => {
         <span>Yenidən topla</span>
       </button>
 
-      {open !== null && (
+      {open !== null && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-rose-950/70 backdrop-blur-sm heart-overlay"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-rose-950/70 backdrop-blur-sm heart-overlay"
           onClick={() => setOpen(null)}
           role="dialog"
           aria-modal="true"
@@ -230,7 +231,8 @@ export const PhotoHeart: React.FC = () => {
           <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs font-medium text-white/90 tabular-nums">
             {open + 1} / {PHOTOS.length}
           </span>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

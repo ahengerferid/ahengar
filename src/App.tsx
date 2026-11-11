@@ -18,7 +18,7 @@ const AUDIO_SRC = '/assets/aistudio/R_ssam___Araz_Rafail_-_H_sr_t_Olur_Nec__M4A_
 const PHOTO_SRC = '/assets/aistudio/1000438555_290aa56f.png';
 
 const START_TIME = 33; // 0:33
-const END_TIME = 64;   // 1:04
+const END_TIME = 64.7; // 1:04.7, the last line ends here (measured from the audio)
 
 export default function App() {
   const [isVerified, setIsVerified] = useState(false);
@@ -38,17 +38,27 @@ export default function App() {
     audio.preload = 'auto';
     audioRef.current = audio;
 
-    const onTimeUpdate = () => {
+    // Read the clock 10 times a second instead of relying on 'timeupdate'
+    // (browsers fire it only about 4 times a second), so lines change on time.
+    const tick = () => {
+      if (audio.paused) return;
       const cur = audio.currentTime;
       setCurrentTime(cur);
 
-      // Enforce the 0:33 to 1:04 loop if enabled
+      // Enforce the 0:33 to 1:04.7 loop if enabled
       if (loopChorusOnly) {
         if (cur >= END_TIME || cur < START_TIME - 1) {
           audio.currentTime = START_TIME;
         }
       }
     };
+    const timer = window.setInterval(tick, 100);
+
+    // iPhones ignore a seek made before the file's metadata is loaded
+    const onMeta = () => {
+      if (loopChorusOnly && audio.currentTime < START_TIME - 1) audio.currentTime = START_TIME;
+    };
+    audio.addEventListener('loadedmetadata', onMeta);
 
     const onEnded = () => {
       if (loopChorusOnly) {
@@ -59,11 +69,11 @@ export default function App() {
       }
     };
 
-    audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('ended', onEnded);
 
     return () => {
-      audio.removeEventListener('timeupdate', onTimeUpdate);
+      window.clearInterval(timer);
+      audio.removeEventListener('loadedmetadata', onMeta);
       audio.removeEventListener('ended', onEnded);
       audio.pause();
     };

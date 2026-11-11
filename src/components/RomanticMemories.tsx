@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Maximize2, Heart, Sparkles, ChevronLeft, ChevronRight, Film, Grid, Volume2, VolumeX, Eye, EyeOff, Lock, Unlock, KeyRound, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { createPortal } from 'react-dom';
 import { PhotoEffect, hasPhotoEffect } from './PhotoEffect.tsx';
 
 interface MemoryItem {
@@ -29,28 +30,28 @@ interface LyricLine {
 }
 
 const PERFECT_LYRICS: LyricLine[] = [
-  { start: 20.0, end: 27.5, en: "I found a love for me...", az: "Özüm üçün bir sevgi tapdım..." },
-  { start: 27.5, end: 35.0, en: "Darling, just dive right in and follow my lead...", az: "Əzizim, sadəcə qəlbinə inan və mənə etibar et..." },
-  { start: 35.0, end: 42.5, en: "Well, I found a girl, beautiful and sweet...", az: "Çox gözəl və şirin bir qız tapdım..." },
-  { start: 42.5, end: 49.2, en: "Oh, I never knew you were the someone waiting for me...", az: "Heç vaxt bilməzdim ki, məni gözləyən məhz sən imişsən..." },
-  { start: 49.2, end: 57.8, en: "'Cause we were just kids when we fell in love, not knowing what it was...", az: "Biz aşiq olanda sadəcə uşaq idik, nə olduğunu bilmirdik..." },
-  { start: 57.8, end: 65.5, en: "I will not give you up this time...", az: "Amma bu dəfə səndən əsla vaz keçməyəcəyəm..." },
-  { start: 65.5, end: 73.0, en: "Darling, just kiss me slow, your heart is all I own...", az: "Məni incəliklə öp, qəlbin sahib olduğum ən dəyərli şeydir..." },
-  { start: 73.0, end: 79.5, en: "And in your eyes, you're holding mine...", az: "Və gözlərində mənim qəlbimi saxlayırsan..." },
-  { start: 79.5, end: 90.8, en: "Baby, I'm dancing in the dark with you between my arms...", az: "Qaranlıqda, səni qollarımın arasında tutaraq rəqs edirəm..." },
-  { start: 90.8, end: 98.0, en: "Barefoot on the grass, listening to our favourite song...", az: "Ayaqyalın otların üzərində, sevimli mahnımıza qulaq asırıq..." },
-  { start: 98.0, end: 106.0, en: "When you said you looked a mess, I whispered underneath my breath...", az: "Özünü səliqəsiz hiss etdiyini deyəndə, pıçıldadım:" },
-  { start: 106.0, end: 118.0, en: "You look perfect tonight...", az: "Bu gecə sən tək kəlməylə möhtəşəmsən..." },
-  { start: 118.0, end: 125.8, en: "Well, I found a woman, stronger than anyone I know...", az: "Tanıdığım hər kəsdən daha güclü bir qadın tapdım..." },
-  { start: 125.8, end: 133.5, en: "She shares my dreams, I hope that someday I'll share her home...", az: "Xəyallarımı bölüşür, ümid edirəm bir gün həyatımızı birləşdirəcəyik..." },
-  { start: 133.5, end: 141.5, en: "I found a lover, to carry more than just my secrets...", az: "Sirlərimdən daha artığını daşıyacaq bir sevgili tapdım..." },
-  { start: 141.5, end: 147.8, en: "To carry love, to carry children of our own...", az: "Sevgimizi daşıyacaq, birlikdə gələcəyimizi quracağımız bir ömür-gün yoldaşı..." },
-  { start: 147.8, end: 156.5, en: "We are still kids, but we're so in love, fighting against all odds...", az: "Biz hələ də uşaq kimiyik, amma bütün çətinliklərə rəğmən sevirik..." },
-  { start: 156.5, end: 164.0, en: "I know we'll be alright this time...", az: "Bilirəm ki, bu dəfə hər şey möhtəşəm olacaq..." },
-  { start: 164.0, end: 171.5, en: "Darling, just hold my hand, be my girl, I'll be your man...", az: "Sadəcə əlimdən tut, ömür boyu yanımda ol..." },
-  { start: 171.5, end: 178.0, en: "I see my future in your eyes...", az: "Gözlərində gələcəyimizi görürəm..." },
-  { start: 178.0, end: 193.0, en: "Baby, I'm dancing in the dark with you between my arms...", az: "Qaranlıqda, səni qollarımın arasında tutaraq rəqs edirəm..." },
-  { start: 193.0, end: 220.0, en: "Listening to our favourite song, you look perfect tonight...", az: "Sevimli mahnımıza qulaq asırıq, sən hər an mükəmməlsən..." }
+  { start: 20.0, end: 27.6, en: "I found a love for me...", az: "Özüm üçün bir sevgi tapdım..." },
+  { start: 27.6, end: 35.5, en: "Darling, just dive right in and follow my lead...", az: "Əzizim, sadəcə qəlbinə inan və mənə etibar et..." },
+  { start: 35.5, end: 43.55, en: "Well, I found a girl, beautiful and sweet...", az: "Çox gözəl və şirin bir qız tapdım..." },
+  { start: 43.55, end: 49.7, en: "Oh, I never knew you were the someone waiting for me...", az: "Heç vaxt bilməzdim ki, məni gözləyən məhz sən imişsən..." },
+  { start: 49.7, end: 58.9, en: "'Cause we were just kids when we fell in love, not knowing what it was...", az: "Biz aşiq olanda sadəcə uşaq idik, nə olduğunu bilmirdik..." },
+  { start: 58.9, end: 66.3, en: "I will not give you up this time...", az: "Amma bu dəfə səndən əsla vaz keçməyəcəyəm..." },
+  { start: 66.3, end: 73.9, en: "Darling, just kiss me slow, your heart is all I own...", az: "Məni incəliklə öp, qəlbin sahib olduğum ən dəyərli şeydir..." },
+  { start: 73.9, end: 79.85, en: "And in your eyes, you're holding mine...", az: "Və gözlərində mənim qəlbimi saxlayırsan..." },
+  { start: 79.85, end: 91.05, en: "Baby, I'm dancing in the dark with you between my arms...", az: "Qaranlıqda, səni qollarımın arasında tutaraq rəqs edirəm..." },
+  { start: 91.05, end: 98.5, en: "Barefoot on the grass, listening to our favourite song...", az: "Ayaqyalın otların üzərində, sevimli mahnımıza qulaq asırıq..." },
+  { start: 98.5, end: 106.35, en: "When you said you looked a mess, I whispered underneath my breath...", az: "Özünü səliqəsiz hiss etdiyini deyəndə, pıçıldadım:" },
+  { start: 106.35, end: 118.5, en: "You look perfect tonight...", az: "Bu gecə sən tək kəlməylə möhtəşəmsən..." },
+  { start: 118.5, end: 126.3, en: "Well, I found a woman, stronger than anyone I know...", az: "Tanıdığım hər kəsdən daha güclü bir qadın tapdım..." },
+  { start: 126.3, end: 134.0, en: "She shares my dreams, I hope that someday I'll share her home...", az: "Xəyallarımı bölüşür, ümid edirəm bir gün həyatımızı birləşdirəcəyik..." },
+  { start: 134.0, end: 142.0, en: "I found a lover, to carry more than just my secrets...", az: "Sirlərimdən daha artığını daşıyacaq bir sevgili tapdım..." },
+  { start: 142.0, end: 148.3, en: "To carry love, to carry children of our own...", az: "Sevgimizi daşıyacaq, birlikdə gələcəyimizi quracağımız bir ömür-gün yoldaşı..." },
+  { start: 148.3, end: 157.25, en: "We are still kids, but we're so in love, fighting against all odds...", az: "Biz hələ də uşaq kimiyik, amma bütün çətinliklərə rəğmən sevirik..." },
+  { start: 157.25, end: 164.5, en: "I know we'll be alright this time...", az: "Bilirəm ki, bu dəfə hər şey möhtəşəm olacaq..." },
+  { start: 164.5, end: 172.0, en: "Darling, just hold my hand, be my girl, I'll be your man...", az: "Sadəcə əlimdən tut, ömür boyu yanımda ol..." },
+  { start: 172.0, end: 178.5, en: "I see my future in your eyes...", az: "Gözlərində gələcəyimizi görürəm..." },
+  { start: 178.5, end: 193.5, en: "Baby, I'm dancing in the dark with you between my arms...", az: "Qaranlıqda, səni qollarımın arasında tutaraq rəqs edirəm..." },
+  { start: 193.5, end: 220.0, en: "Listening to our favourite song, you look perfect tonight...", az: "Sevimli mahnımıza qulaq asırıq, sən hər an mükəmməlsən..." }
 ];
 
 interface RomanticMemoriesProps {
@@ -378,20 +379,26 @@ export const RomanticMemories: React.FC<RomanticMemoriesProps> = ({ isActiveTab 
     audio.preload = 'auto';
     songAudioRef.current = audio;
 
-    const onTimeUpdate = () => {
-      setSongTime(audio.currentTime);
-    };
+    // 10 readings a second keeps the lyric line on the beat ('timeupdate' is ~4/s)
+    const timer = window.setInterval(() => {
+      if (!audio.paused) setSongTime(audio.currentTime);
+    }, 100);
 
     const onEnded = () => {
       audio.currentTime = 22;
       audio.play().catch(() => {});
     };
 
-    audio.addEventListener('timeupdate', onTimeUpdate);
+    // iPhones ignore a seek made before metadata loads: start at 0:22 once it has
+    const onMeta = () => {
+      if (audio.currentTime < 22) audio.currentTime = 22;
+    };
+    audio.addEventListener('loadedmetadata', onMeta);
     audio.addEventListener('ended', onEnded);
 
     return () => {
-      audio.removeEventListener('timeupdate', onTimeUpdate);
+      window.clearInterval(timer);
+      audio.removeEventListener('loadedmetadata', onMeta);
       audio.removeEventListener('ended', onEnded);
       audio.pause();
     };
@@ -480,7 +487,8 @@ export const RomanticMemories: React.FC<RomanticMemoriesProps> = ({ isActiveTab 
 
       {/* Lightbox Modal */}
       {selectedPhotoIndex !== null && (
-        <div
+        createPortal(
+<div
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6"
           onClick={() => setSelectedPhotoIndex(null)}
         >
@@ -570,7 +578,9 @@ export const RomanticMemories: React.FC<RomanticMemoriesProps> = ({ isActiveTab 
               </p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
+      )
       )}
 
       {/* Section Header */}
