@@ -31,7 +31,6 @@ const isExpectedBirthday = (value: string) => {
 };
 
 export const DisguisedEntryGate: React.FC<DisguisedEntryGateProps> = ({ onVerified }) => {
-  const [firstDate, setFirstDate] = useState('');
   const [birthday, setBirthday] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState('');
@@ -91,32 +90,16 @@ export const DisguisedEntryGate: React.FC<DisguisedEntryGateProps> = ({ onVerifi
             Şəxsi Giriş Portalı
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-1 max-w-xs leading-relaxed">
-            Sistemə keçid üçün tələb olunan 3 məlumatı daxil edərək kimliyinizi təsdiqləyin.
+            Sistemə keçid üçün tələb olunan 2 məlumatı daxil edərək kimliyinizi təsdiqləyin.
           </p>
         </div>
 
         {/* Verification Form */}
         <form onSubmit={handleVerify} className="space-y-4">
-          {/* Field 1: First Date */}
+          {/* Field 1: Birthday */}
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-stone-700 flex items-center justify-between">
-              <span>1. İlkin başlanğıc / qeydiyyat tarixi:</span>
-              <span className="text-[10px] text-stone-400 font-normal">İstəyə bağlı</span>
-            </label>
-            <input
-              type="text"
-              value={firstDate}
-              onChange={(e) => setFirstDate(e.target.value)}
-              placeholder="Tarixi daxil edin (məs: 10.11.2024)"
-              disabled={isVerifying || verifiedSuccess}
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-stone-50/80 border border-stone-200 text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-500 focus:bg-white transition-all shadow-inner disabled:opacity-60"
-            />
-          </div>
-
-          {/* Field 2: Birthday */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-stone-700 flex items-center justify-between">
-              <span>2. Doğum tarixi:</span>
+              <span>1. Doğum tarixi:</span>
               <span className="text-[10px] text-stone-400 font-normal">Tələb olunur</span>
             </label>
             <input
@@ -129,10 +112,10 @@ export const DisguisedEntryGate: React.FC<DisguisedEntryGateProps> = ({ onVerifi
             />
           </div>
 
-          {/* Field 3: Name / User identifier */}
+          {/* Field 2: Name / User identifier */}
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-stone-700 flex items-center justify-between">
-              <span>3. Ad və ya istifadəçi xitabı:</span>
+              <span>2. Ad və ya istifadəçi xitabı:</span>
               <span className="text-[10px] text-stone-400 font-normal">Tələb olunur</span>
             </label>
             <input
