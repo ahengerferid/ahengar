@@ -5,25 +5,59 @@ interface DisguisedEntryGateProps {
   onVerified: () => void;
 }
 
+// Fold Azerbaijani letters so "Nazəni", "NAZƏNİ" and "nazeni" all match.
+const foldName = (value: string) =>
+  value
+    .trim()
+    .toLocaleLowerCase('az')
+    .replace(/̇/g, '')
+    .replace(/ə/g, 'e')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ç/g, 'c')
+    .replace(/ğ/g, 'g')
+    .replace(/\s+/g, ' ');
+
+const isExpectedName = (value: string) => foldName(value) === 'nazeni';
+
+// Accepts 12.11.2002, 12/11/2002, 12-11-2002, 12 11 2002 and 12112002.
+const isExpectedBirthday = (value: string) => {
+  const v = value.trim();
+  const parts = v.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/);
+  if (parts) return Number(parts[1]) === 12 && Number(parts[2]) === 11 && Number(parts[3]) === 2002;
+  return v === '12112002';
+};
+
 export const DisguisedEntryGate: React.FC<DisguisedEntryGateProps> = ({ onVerified }) => {
   const [firstDate, setFirstDate] = useState('');
   const [birthday, setBirthday] = useState('');
   const [name, setName] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifiedSuccess, setVerifiedSuccess] = useState(false);
+
+  const showError = (text: string) => {
+    setError(text);
+    setTimeout(() => setError(''), 3500);
+  };
 
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Check if all 3 fields are filled (no skip button)
-    if (!firstDate.trim() || !birthday.trim() || !name.trim()) {
-      setError(true);
-      setTimeout(() => setError(false), 3000);
+    if (!name.trim() || !birthday.trim()) {
+      showError('Zəhmət olmasa ad və doğum tarixini daxil edin.');
       return;
     }
 
-    setError(false);
+    // Only the name and the birthday decide whether the gate opens.
+    if (!isExpectedName(name) || !isExpectedBirthday(birthday)) {
+      showError('Daxil etdiyiniz məlumatlar uyğun gəlmir. Zəhmət olmasa yenidən yoxlayın.');
+      return;
+    }
+
+    setError('');
     setIsVerifying(true);
 
     // Simulate clean, sleek security verification transition
@@ -67,7 +101,7 @@ export const DisguisedEntryGate: React.FC<DisguisedEntryGateProps> = ({ onVerifi
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-stone-700 flex items-center justify-between">
               <span>1. İlkin başlanğıc / qeydiyyat tarixi:</span>
-              <span className="text-[10px] text-stone-400 font-normal">Tələb olunur</span>
+              <span className="text-[10px] text-stone-400 font-normal">İstəyə bağlı</span>
             </label>
             <input
               type="text"
@@ -115,7 +149,7 @@ export const DisguisedEntryGate: React.FC<DisguisedEntryGateProps> = ({ onVerifi
           {error && (
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs animate-shake">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>Zəhmət olmasa davam etmək üçün bütün 3 xananı doldurun.</span>
+              <span>{error}</span>
             </div>
           )}
 
