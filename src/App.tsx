@@ -5,10 +5,14 @@ import { PolaroidCard } from './components/PolaroidCard.tsx';
 import { LoveLetter } from './components/LoveLetter.tsx';
 import { RomanticMemories } from './components/RomanticMemories.tsx';
 import { LoveCounter } from './components/LoveCounter.tsx';
+import { RoseBouquet } from './components/RoseBouquet.tsx';
+import { PhotoHeart } from './components/PhotoHeart.tsx';
 import { FloatingParticles } from './components/FloatingParticles.tsx';
 import { DisguisedEntryGate } from './components/DisguisedEntryGate.tsx';
 import { Heart, Volume2, VolumeX, RotateCcw, Share2, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
+
+type Section = 'story' | 'cake' | 'memories' | 'letter' | 'bouquet' | 'heart';
 
 const AUDIO_SRC = '/assets/aistudio/R_ssam___Araz_Rafail_-_H_sr_t_Olur_Nec__M4A_128K__375bad18.m4a';
 const PHOTO_SRC = '/assets/aistudio/1000438555_290aa56f.png';
@@ -23,7 +27,7 @@ export default function App() {
   const [currentTime, setCurrentTime] = useState(START_TIME);
   const [isMuted, setIsMuted] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [activeSection, setActiveSection] = useState<'story' | 'cake' | 'memories' | 'letter'>('story');
+  const [activeSection, setActiveSection] = useState<Section>('story');
   const [loopChorusOnly, setLoopChorusOnly] = useState(true);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -123,7 +127,7 @@ export default function App() {
   };
 
   // Section switcher with strict, zero-overlap audio synchronization
-  const handleSwitchSection = (section: 'story' | 'cake' | 'memories' | 'letter') => {
+  const handleSwitchSection = (section: Section) => {
     setActiveSection(section);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -218,6 +222,26 @@ export default function App() {
             >
               Sevgi Məktubu 💌
             </button>
+            <button
+              onClick={() => handleSwitchSection('bouquet')}
+              className={`px-3 sm:px-3.5 py-1.5 font-medium rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                activeSection === 'bouquet'
+                  ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-xs font-semibold'
+                  : 'text-rose-900/80 hover:text-rose-950 hover:bg-white/80'
+              }`}
+            >
+              Gül Buketi 🌹
+            </button>
+            <button
+              onClick={() => handleSwitchSection('heart')}
+              className={`px-3 sm:px-3.5 py-1.5 font-medium rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                activeSection === 'heart'
+                  ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-xs font-semibold'
+                  : 'text-rose-900/80 hover:text-rose-950 hover:bg-white/80'
+              }`}
+            >
+              Şəkil Ürəyi 💗
+            </button>
           </nav>
 
           {/* Quick Controls */}
@@ -295,6 +319,20 @@ export default function App() {
         {activeSection === 'letter' && (
           <div className="mb-16 animate-fadeIn">
             <LoveLetter />
+          </div>
+        )}
+
+        {/* 5. Rose bouquet: one rose per tap */}
+        {activeSection === 'bouquet' && (
+          <div className="mb-16 animate-fadeIn">
+            <RoseBouquet />
+          </div>
+        )}
+
+        {/* 6. Photo heart: squares fly in and form a heart */}
+        {activeSection === 'heart' && (
+          <div className="mb-16 animate-fadeIn">
+            <PhotoHeart />
           </div>
         )}
 
